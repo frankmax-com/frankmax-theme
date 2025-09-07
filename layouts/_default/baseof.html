@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang }}" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+    <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+    
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="{{ "css/crisis.css" | relURL }}">
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Theme Detection Script -->
+    <script>
+        // Auto-detect theme based on time
+        function autoDetectTheme() {
+            const hour = new Date().getHours();
+            const isDaytime = hour >= 6 && hour < 18;
+            const theme = isDaytime ? 'light' : 'dark';
+            
+            // Check for saved preference
+            const savedTheme = localStorage.getItem('theme');
+            const finalTheme = savedTheme || theme;
+            
+            document.documentElement.setAttribute('data-theme', finalTheme);
+        }
+        
+        // Run immediately
+        autoDetectTheme();
+    </script>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <div class="nav-brand">
+                <a href="{{ .Site.BaseURL }}">{{ .Site.Title }}</a>
+            </div>
+            
+            <div class="nav-links">
+                {{ range .Site.Menus.main }}
+                <a href="{{ .URL }}">{{ .Name }}</a>
+                {{ end }}
+                
+                <!-- Language Switcher -->
+                {{ if .Site.IsMultiLingual }}
+                <div class="language-switcher">
+                    {{ range .Site.Languages }}
+                    {{ if ne .Lang $.Site.Language.Lang }}
+                    <a href="{{ $.Permalink | relLangURL .Lang }}">{{ .LanguageName }}</a>
+                    {{ end }}
+                    {{ end }}
+                </div>
+                {{ end }}
+                
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {{ block "main" . }}{{ end }}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p>&copy; {{ now.Year }} {{ .Site.Title }}. All rights reserved.</p>
+            {{ if .Site.Params.whatsapp }}
+            <p>Emergency Hotline: <a href="https://wa.me/{{ .Site.Params.whatsapp }}">{{ .Site.Params.whatsapp }}</a></p>
+            {{ end }}
+        </div>
+    </footer>
+
+    <!-- Theme Toggle Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = themeToggle.querySelector('.theme-icon');
+            
+            function updateThemeIcon(theme) {
+                themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+            
+            function toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+            }
+            
+            // Set initial icon
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            updateThemeIcon(currentTheme);
+            
+            themeToggle.addEventListener('click', toggleTheme);
+        });
+    </script>
+</body>
+</html>

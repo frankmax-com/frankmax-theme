@@ -1,0 +1,51 @@
+{{ define "main" }}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>{{ .Title }}</h1>
+        <p class="hero-description">{{ .Params.description | default .Site.Params.description }}</p>
+        <div class="hero-actions">
+            <a href="{{ "emergency-assessment" | relLangURL }}" class="btn btn-primary">Start Emergency Assessment</a>
+            <a href="{{ "threat-landscape" | relLangURL }}" class="btn btn-secondary">View Threat Landscape</a>
+        </div>
+    </div>
+</div>
+
+<div class="content-sections">
+    {{ .Content }}
+    
+    <!-- Target Audiences -->
+    {{ if .Site.Data.target_audiences }}
+    <section class="audiences-section">
+        <h2>Who We Serve</h2>
+        <div class="audience-grid">
+            {{ range .Site.Data.target_audiences }}
+            <div class="audience-card">
+                <h3>{{ .name }}</h3>
+                <p>{{ .description }}</p>
+                <a href="{{ printf "audiences/%s" .id | relLangURL }}" class="btn btn-outline">Learn More</a>
+            </div>
+            {{ end }}
+        </div>
+    </section>
+    {{ end }}
+    
+    <!-- Threat Categories -->
+    {{ if .Site.Data.threats }}
+    <section class="threats-section">
+        <h2>Threat Categories</h2>
+        <div class="threat-grid">
+            {{ range first 4 .Site.Data.threats }}
+            <div class="threat-card threat-{{ .level | lower }}">
+                <h3>{{ .name }}</h3>
+                <p class="threat-level">{{ .level }}</p>
+                <p>{{ .description }}</p>
+            </div>
+            {{ end }}
+        </div>
+        <div class="section-actions">
+            <a href="{{ "threat-landscape" | relLangURL }}" class="btn btn-primary">View All Threats</a>
+        </div>
+    </section>
+    {{ end }}
+</div>
+{{ end }}
